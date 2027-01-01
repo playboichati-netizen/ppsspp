@@ -21,7 +21,9 @@ public class StartActivity extends Activity {
     private static final String TITLE = "FIFA STREET 2"; // change your app title here
     private static final int PICK_ROM = 1;
     private SharedPreferences prefs;
-    private TextView status;
+    private TextView status, hint;
+    private View dot;
+    private final java.util.List<TextView> cards = new java.util.ArrayList<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -41,30 +43,48 @@ public class StartActivity extends Activity {
         }
 
         View shade = new View(this);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[]{0xEE000000, 0x22000000}));
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT,
+                new int[]{0xF00B1A12, 0x880B1A12, 0x00000000}));
         root.addView(shade);
 
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(32), dp(24), dp(32), dp(24));
+        // Top left: game file status with a red or green circle
+        LinearLayout pill = new LinearLayout(this);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(dp(16), dp(10), dp(18), dp(10));
+        pill.setBackground(box(0xEEFFFFFF, 30));
+        dot = new View(this);
+        LinearLayout.LayoutParams dotSize = new LinearLayout.LayoutParams(dp(12), dp(12));
+        dotSize.rightMargin = dp(10);
+        pill.addView(dot, dotSize);
+        status = text("", 13, 0xFF0B1A12);
+        status.setTypeface(Typeface.DEFAULT_BOLD);
+        status.setLetterSpacing(0.12f);
+        pill.addView(status);
+        root.addView(pill, place(-2, -2, Gravity.TOP | Gravity.LEFT));
 
-        TextView title = text(TITLE, 40, Color.WHITE);
-        title.setTypeface(Typeface.DEFAULT_BOLD, Typeface.BOLD_ITALIC);
-        page.addView(title);
-        status = text("", 14, 0xFFB6FF3B);
-        page.addView(status);
+        // Right side: title and menu
+        LinearLayout menu = new LinearLayout(this);
+        menu.setOrientation(LinearLayout.VERTICAL);
+        TextView title = text(TITLE, 36, Color.WHITE);
+        title.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD_ITALIC));
+        title.setGravity(Gravity.RIGHT);
+        menu.addView(title);
+        View line = new View(this);
+        line.setBackgroundColor(0xFFB6FF3B);
+        LinearLayout.LayoutParams lineSize = new LinearLayout.LayoutParams(-1, dp(3));
+        lineSize.bottomMargin = dp(14);
+        menu.addView(line, lineSize);
+        addCard(menu, "PLAY", true, v -> startGame());
+        addCard(menu, "GAME FILE", false, v -> chooseRom());
+        addCard(menu, "GRAPHICS", false, v -> showGraphics());
+        addCard(menu, "CONTROLS", false, v -> showControls());
+        root.addView(menu, place(dp(300), -2, Gravity.CENTER_VERTICAL | Gravity.RIGHT));
 
-        page.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1));
+        // Bottom left: help text
+        hint = text("", 14, Color.WHITE);
+        hint.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(hint, place(-2, -2, Gravity.BOTTOM | Gravity.LEFT));
 
-        LinearLayout row = new LinearLayout(this);
-        addCard(row, "▶ PLAY", true, v -> startGame());
-        addCard(row, "GAME FILE", false, v -> chooseRom());
-        addCard(row, "GRAPHICS", false, v -> showGraphics());
-        addCard(row, "CONTROLS", false, v -> showControls());
-        page.addView(row);
-
-        root.addView(page);
         setContentView(root);
         updateStatus();
     }
@@ -91,22 +111,55 @@ public class StartActivity extends Activity {
         return view;
     }
 
-    private void addCard(LinearLayout row, String label, boolean main, View.OnClickListener click) {
-        TextView card = text(label, main ? 22 : 16, main ? 0xFF0B1A12 : Color.WHITE);
-        card.setTypeface(Typeface.DEFAULT_BOLD);
-        card.setGravity(Gravity.CENTER);
+    private GradientDrawable box(int color, int corner) {
         GradientDrawable shape = new GradientDrawable();
-        shape.setCornerRadius(dp(14));
-        shape.setColor(main ? 0xFFB6FF3B : 0x55FFFFFF);
-        card.setBackground(shape);
+        shape.setColor(color);
+        shape.setCornerRadius(dp(corner));
+        return shape;
+    }
+
+    private FrameLayout.LayoutParams place(int width, int height, int gravity) {
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(width, height, gravity);
+        p.setMargins(dp(32), dp(22), dp(32), dp(22));
+        return p;
+    }
+
+    private void addCard(LinearLayout column, String label, boolean main, View.OnClickListener click) {
+        TextView card = text(label, 20, Color.WHITE);
+        card.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+        card.setLetterSpacing(0.1f);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(22), 0, 0, 0);
         card.setOnClickListener(click);
-        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, dp(72), main ? 1.6f : 1f);
-        size.setMargins(dp(6), 0, dp(6), 0);
-        row.addView(card, size);
+        // The green highlight moves to whichever button you touch
+        card.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) select(card);
+            return false;
+        });
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(-1, dp(48));
+        size.bottomMargin = dp(8);
+        column.addView(card, size);
+        cards.add(card);
+        if (main) select(card); // PLAY is green at the start
+    }
+
+    private void select(TextView chosen) {
+        for (TextView card : cards) {
+            boolean on = card == chosen;
+            card.setBackground(box(on ? 0xFFB6FF3B : 0x44FFFFFF, 6));
+            card.setTextColor(on ? 0xFF0B1A12 : Color.WHITE);
+        }
     }
 
     private void updateStatus() {
-        status.setText(prefs.getString("rom", null) == null ? "No game file yet" : "Game file ready");
+        boolean found = prefs.getString("rom", null) != null;
+        status.setText(found ? "GAME FILE  \u00B7  READY" : "GAME FILE  \u00B7  NOT FOUND");
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(found ? 0xFF2EBD59 : 0xFFE53935);
+        dot.setBackground(circle);
+        hint.setText(found ? "Tap PLAY to start the match."
+                : "No game file yet. Tap GAME FILE and choose your FIFA Street 2.");
     }
 
     private void chooseRom() {
