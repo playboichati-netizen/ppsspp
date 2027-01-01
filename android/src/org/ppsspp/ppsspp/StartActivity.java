@@ -31,7 +31,7 @@ public class StartActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(0xFF0B1A12);
 
-        // Background: a picture named home_bg in a mipmap folder (optional)
+        // Background: a picture named home_bg in a drawable folder (optional)
         int bg = getResources().getIdentifier("home_bg", "drawable", getPackageName());
         if (bg != 0) {
             ImageView image = new ImageView(this);
@@ -60,8 +60,8 @@ public class StartActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         addCard(row, "▶ PLAY", true, v -> startGame());
         addCard(row, "GAME FILE", false, v -> chooseRom());
-        addCard(row, "GRAPHICS", false, v -> openSettings());
-        addCard(row, "CONTROLS", false, v -> openSettings());
+        addCard(row, "GRAPHICS", false, v -> showGraphics());
+        addCard(row, "CONTROLS", false, v -> showControls());
         page.addView(row);
 
         root.addView(page);
@@ -127,9 +127,46 @@ public class StartActivity extends Activity {
         updateStatus();
     }
 
-    // Opens the emulator's own menu, where graphics and controls are set
-    private void openSettings() {
-        startActivity(new Intent(this, PpssppActivity.class));
+    // Graphics menu inside our own app. Tap a row to change it.
+    private void showGraphics() {
+        int res = prefs.getInt("res", 2);
+        boolean skip = prefs.getBoolean("skip", false);
+        String[] rows = {
+            "Resolution: " + res + "x " + (res == 1 ? "(fastest)" : res == 2 ? "(balanced)" : "(sharpest)"),
+            "Frame skip: " + (skip ? "On" : "Off")
+        };
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Graphics")
+                .setItems(rows, (dialog, which) -> {
+                    if (which == 0) prefs.edit().putInt("res", res % 3 + 1).apply();
+                    else prefs.edit().putBoolean("skip", !skip).apply();
+                    showGraphics();
+                })
+                .setPositiveButton("Done", null)
+                .show();
+    }
+
+    private void showControls() {
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle("Controls")
+                .setMessage("Left circle: Move\nX: Shoot\nB: Pass\nY: Skill\nA: Chip pass\nII: Pause")
+                .setPositiveButton("Done", null)
+                .show();
+    }
+
+    // Writes our settings to a small file that the emulator reads when it starts
+    private String writeSettings() throws java.io.IOException {
+        java.io.File file = new java.io.File(getFilesDir(), "my_settings.ini");
+        boolean skip = prefs.getBoolean("skip", false);
+        try (java.io.FileWriter out = new java.io.FileWriter(file)) {
+            out.write("[Graphics]\n"
+                    + "InternalResolution = " + prefs.getInt("res", 2) + "\n"
+                    + "FrameSkip = " + (skip ? 1 : 0) + "\n"
+                    + "AutoFrameSkip = " + (skip ? "True" : "False") + "\n"
+                    + "[Control]\n"
+                    + "ShowTouchControls = False\n");
+        }
+        return file.getAbsolutePath();
     }
 
     private void startGame() {
@@ -143,7 +180,9 @@ public class StartActivity extends Activity {
             game.setAction(Intent.ACTION_VIEW);
             game.setData(Uri.parse(rom));
             game.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            game.putExtra(PpssppActivity.ARGS_EXTRA_KEY, "--pause-menu-exit");
+            game.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            game.putExtra(PpssppActivity.ARGS_EXTRA_KEY,
+                    "--pause-menu-exit --appendconfig=" + writeSettings());
             startActivity(game);
         } catch (Exception e) {
             Toast.makeText(this, "Could not start. Choose the game file again.", Toast.LENGTH_LONG).show();
