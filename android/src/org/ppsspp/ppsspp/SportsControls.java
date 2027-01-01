@@ -40,7 +40,7 @@ public class SportsControls extends View {
         new Btn("R3", KeyEvent.KEYCODE_BUTTON_START, 0x555555, 1228, 504, 28),
         new Btn("II", KeyEvent.KEYCODE_BUTTON_START, 0x666666, 661, 72, 35), // pause
     };
-    private final Btn menu = new Btn("\u2261", KeyEvent.KEYCODE_BACK, 0x555555, 713, 505, 28);
+    private final Btn menu = new Btn("\u2261", KeyEvent.KEYCODE_BACK, 0x555555, -500, 505, 28);
     private final Btn left = new Btn("L", 0, 0x333333, 192, 441, 75);
     private final Btn dpad = new Btn("", 0, 0x555555, 430, 441, 65);
     private final Btn right = new Btn("R", 0, 0x333333, 965, 450, 68);
