@@ -64,7 +64,7 @@
         <activity
             android:name=".PpssppActivity"
             android:configChanges="locale|keyboard|keyboardHidden|navigation|uiMode|orientation|screenSize|screenLayout|smallestScreenSize|density"
-            android:theme="@style/AppTheme"
+            android:theme="@style/Theme.ProxyTransparent
 			android:launchMode="singleInstance"
 			android:resizeableActivity="true"
             android:exported="true">
