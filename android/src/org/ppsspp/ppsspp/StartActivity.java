@@ -222,13 +222,31 @@ public class StartActivity extends Activity {
         return file.getAbsolutePath();
     }
 
+    // Same as choosing "Skip for now": saves go in the app's own folder,
+    // so the emulator never asks the player to create a PSP folder
+    private void skipFolderSetup() throws java.io.IOException {
+        java.io.File setting = new java.io.File(getFilesDir(), "memstick_dir.txt");
+        if (setting.exists()) return;
+        java.io.File data = getExternalFilesDir(null);
+        if (data == null) data = getFilesDir();
+        try (java.io.FileWriter out = new java.io.FileWriter(setting)) {
+            out.write(data.getAbsolutePath());
+        }
+    }
+
     private void startGame() {
         String rom = prefs.getString("rom", null);
         if (rom == null) {
-            chooseRom();
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                    .setTitle("Install game file")
+                    .setMessage("Add your FIFA Street 2 file (.iso or .cso) to play.")
+                    .setPositiveButton("Install", (dialog, which) -> chooseRom())
+                    .setNegativeButton("Cancel", null)
+                    .show();
             return;
         }
         try {
+            skipFolderSetup();
             Intent game = new Intent(this, PpssppActivity.class);
             game.setAction(Intent.ACTION_VIEW);
             game.setData(Uri.parse(rom));
