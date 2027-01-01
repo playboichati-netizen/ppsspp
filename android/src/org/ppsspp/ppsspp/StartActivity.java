@@ -27,6 +27,7 @@ public class StartActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle state) {
+		setTheme(android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         super.onCreate(state);
         prefs = getSharedPreferences("start", MODE_PRIVATE);
 
