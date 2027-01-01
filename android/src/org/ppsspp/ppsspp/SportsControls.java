@@ -51,10 +51,10 @@ public class SportsControls extends View {
     private int dpadX, dpadY;
     private boolean flick;
 
-    public SportsControls(Context context) {
+        public SportsControls(Context context) {
         super(context);
-        shown = context instanceof Activity && ((Activity) context).getIntent().getData() != null;
-    }
+        shown = true;
+		}
 
     // Picture coordinates to screen coordinates
     private float sx(float x) { return x / W * getWidth(); }
