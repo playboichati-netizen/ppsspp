@@ -924,6 +924,7 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 		surfaceManager.setSurfaceView(mSurfaceView);
 		setInsetsListener(mSurfaceView);
 		setContentView(mSurfaceView);
+		addContentView(new SportsControls(this), new android.widget.FrameLayout.LayoutParams(-1, -1));
 
 		// The render loop thread will be started once we get a surface.
 
