@@ -32,7 +32,7 @@ public class StartActivity extends Activity {
         root.setBackgroundColor(0xFF0B1A12);
 
         // Background: a picture named home_bg in a mipmap folder (optional)
-        int bg = getResources().getIdentifier("home_bg", "mipmap", getPackageName());
+        int bg = getResources().getIdentifier("home_bg", "drawable", getPackageName());
         if (bg != 0) {
             ImageView image = new ImageView(this);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
