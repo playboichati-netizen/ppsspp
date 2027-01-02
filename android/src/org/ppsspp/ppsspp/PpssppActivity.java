@@ -925,6 +925,7 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 		setInsetsListener(mSurfaceView);
 		setContentView(mSurfaceView);
 		addContentView(new SportsControls(this), new android.widget.FrameLayout.LayoutParams(-1, -1));
+		setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
 
 		// The render loop thread will be started once we get a surface.
 
