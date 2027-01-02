@@ -104,6 +104,10 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 
 	// The surface we hand to the native render loop thread, for both OpenGL and Vulkan.
 	private NativeSurfaceView mSurfaceView;
+	@Override
+public void setRequestedOrientation(int orientation) {
+    super.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+}
 	// Which bars updateSystemUiVisibility hid. Before Android 11, the insets don't tell us: decorFitsSystemWindows(false)
 	// sets LAYOUT_STABLE, so they keep the space of hidden bars.
 	private boolean statusBarsHidden = false;
